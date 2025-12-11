@@ -1,9 +1,9 @@
 import { type CommentSubmit, type PostSubmit, type PostUpdate, type CommentUpdate } from "@devvit/protos";
 import { Devvit, type TriggerContext, type JobContext } from "@devvit/public-api";
 import { Datetime_global } from "datetime_global/Datetime_global.js";
+import * as chrono from 'chrono-node';
 
 Devvit.configure({ redditAPI: true });
-
 Devvit.addSettings([
   {
     type: 'string',
@@ -136,10 +136,48 @@ Devvit.addMenuItem({
   async onPress(_, v) {
     const { subredditName } = v;
     if (subredditName === undefined) throw new Error('subredditName is undefined');
-    await updateLog(v);
-    v.ui.showToast('Done!');
+    await updateLog(v); v.ui.showToast('Done!');
     v.ui.navigateTo(`https://old.reddit.com/r/${subredditName}/wiki/${page}/`);
   }
+});
+
+Devvit.addMenuItem({
+  label: 'Request Custom Time Range',
+  location: 'subreddit',
+  forUserType: 'moderator',
+  async onPress(_, context) {
+    const { subredditName } = context;
+    if (subredditName === undefined) {
+      context.ui.showToast('subredditName is undefined');
+      return;
+    }
+    context.ui.showForm(requestCustomTimeRange);
+  }
+});
+
+const requestCustomTimeRange = Devvit.createForm({
+  fields: [
+    {
+      type: 'string',
+      name: 'start',
+      label: 'the start of the time range',
+    },
+    {
+      type: 'string',
+      name: 'end',
+      label: 'the end of the time range',
+    },
+  ],
+  title: 'Request Custom Time Range',
+  description: 'Request Custom Time Range',
+  acceptLabel: 'Load', cancelLabel: 'Cancel',
+}, async ({ values }, context) => {
+  const { subredditName } = context;
+  if (subredditName === undefined) {
+    context.ui.showToast('subredditName is undefined');
+    return;
+  }
+  chrono.parseDate(values.start,)
 });
 
 async function updateLog(context: JobContext | TriggerContext) {
@@ -174,7 +212,6 @@ async function updateLog(context: JobContext | TriggerContext) {
   let content = `# userposts stats\n\nthe app was last Updated on ${lastModified}, and installed on ${installationDate}`;
   content += ` (posts and comments before the installation date arent considered)\n\nthese are the ${reason}`;
   content += `, in that timeframe users made ${sortedSet.length} posts and comments.\n\n## per type\n\n`;
-
 
   for (const element of [{ type: 'contributions', list: bothPerWeekDay, total },
   { type: 'posts', list: postsPerWeekDay, total: postsTotal },

@@ -3,7 +3,7 @@
 [u/userpoststats (Posting Statistics)](https://developers.reddit.com/apps/userpoststats)
 is a bot and the brother of [u/modlogstats (Moderator Statistics)](https://developers.reddit.com/apps/modlogstats),
 it takes the posting stats and outputs a summery like the one below.
-you can even request a custom timerange.
+you can even request a custom timerange. [github source](https://github.com/DNSCond/userpoststats)
 
 ## example output.
 
